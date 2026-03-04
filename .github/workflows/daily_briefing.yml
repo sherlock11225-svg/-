@@ -1,0 +1,33 @@
+name: 每日智能简讯推送（Gemini版）
+
+on:
+  # ✅ 定时触发：北京时间 每天早上 8:00（UTC 0:00）
+  schedule:
+    - cron: '0 0 * * *'
+
+  # ✅ 支持手动触发（方便测试）
+  workflow_dispatch:
+
+jobs:
+  send-daily-briefing:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: 📥 检出代码
+        uses: actions/checkout@v4
+
+      - name: 🐍 配置 Python 环境
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.11'
+          cache: 'pip'
+
+      - name: 📦 安装依赖
+        run: pip install -r requirements.txt
+
+      - name: 🚀 执行每日简讯脚本
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          WEIXIN_WEBHOOK_URL: ${{ secrets.WEIXIN_WEBHOOK_URL }}
+        run: python daily_briefing.py
